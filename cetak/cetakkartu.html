@@ -585,6 +585,13 @@
                             <i class="fas fa-eye text-sm"></i>
                             <span>Preview Saja</span>
                         </button>
+						
+						<button type="button" onclick="cetakPengumumanPraktek()" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 font-black text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+    <i class="fas fa-bullhorn text-sm"></i>
+    <span>Cetak Pengumuman Kriteria (1 Lembar/Praktek)</span>
+</button>
+						
+						
                         <button type="button" onclick="previewCetakPraktek(true)" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
                             <i class="fas fa-print text-sm"></i>
                             <span>Cetak / Print F4</span>
@@ -1854,6 +1861,135 @@ function bukaModalPraktek() {
                jalankanPrint('print-praktek', prefix, 200, sortedKelas);
             }
         }
+		
+		
+		
+		function cetakPengumumanPraktek() {
+    const pilihan = document.getElementById('pilihUjianPraktek').value;
+    const daftarUjianDipilih = pilihan === 'SEMUA'
+        ? DAFTAR_UJIAN_PRAKTEK
+        : [DAFTAR_UJIAN_PRAKTEK[parseInt(pilihan, 10)]];
+
+    const strSemester = document.getElementById('inputSemester').value;
+    const strTahun = document.getElementById('inputTahunAjaran').value;
+
+    const kelasTercentang = Array.from(document.querySelectorAll('.praktek-kelas-cb:checked')).map(cb => cb.value);
+    const teksSasaranKelas = kelasTercentang.length > 0
+        ? kelasTercentang.join(', ')
+        : 'Seluruh Santri Tingkat Ibtidaiyah (IBT) & Sanawiyah';
+
+    const area = document.getElementById('kertasPraktekWrapper');
+    area.innerHTML = '';
+
+    daftarUjianDipilih.forEach((ujian) => {
+        const totalBobot = ujian.kriteria.reduce((acc, k) => acc + (parseInt(k.bobot, 10) || 0), 0);
+        let barisKriteria = '';
+
+        ujian.kriteria.forEach((k, idx) => {
+            barisKriteria += `
+                <tr class="text-gray-900">
+                    <td class="text-center py-3 px-2 font-bold text-sm align-top">${idx + 1}</td>
+                    <td class="py-3 px-3 font-black text-sm text-emerald-950 align-top">${k.nama}</td>
+                    <td class="py-3 px-3 text-sm text-gray-800 leading-relaxed align-top">${k.ket}</td>
+                    <td class="text-center py-3 px-2 font-black text-base text-emerald-900 align-top">${k.bobot}</td>
+                </tr>`;
+        });
+
+        area.innerHTML += `
+            <div class="halaman-absen bg-white sm:shadow-[0_0_15px_rgba(0,0,0,0.05)] mb-10 mx-auto w-full max-w-[215.9mm] py-6 px-6 border border-gray-300 relative flex flex-col justify-between" style="box-sizing: border-box; min-height: 310mm;">
+                <div>
+                    <!-- KOP MADRASAH -->
+                    <div class="border-b-[4px] border-double border-black pb-3 mb-5 flex justify-between items-center">
+                        <img src="../asset/logo.png" alt="Logo" class="w-16 h-16 object-contain flex-none">
+                        <div class="text-center flex-1 px-4">
+                            <p class="text-xs font-bold uppercase tracking-[0.25em] text-gray-700">Panitia Ujian Praktek</p>
+                            <h1 class="text-2xl font-black uppercase tracking-wider text-gray-900 leading-tight mt-0.5">Madrasah Diniyah Darussalam</h1>
+                            <p class="text-[11px] font-semibold text-gray-600 mt-1">Bhetoran Batukessel Bandang Laok Kokop Bangkalan</p>
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-800 mt-1">Semester ${strSemester} • Tahun Ajaran ${strTahun}</p>
+                        </div>
+                        <div class="w-16 flex-none"></div>
+                    </div>
+
+                    <!-- JUDUL PENGUMUMAN -->
+                    <div class="text-center mb-6">
+                        <div class="inline-block border-2 border-black bg-gray-100 px-6 py-1.5 rounded-lg mb-2">
+                            <p class="text-xs font-black uppercase tracking-[0.25em] text-gray-900">PENGUMUMAN UNTUK SANTRI</p>
+                        </div>
+                        <h2 class="text-xl md:text-2xl font-black uppercase text-emerald-900 tracking-wide mt-1">
+                            KRITERIA PENILAIAN ${ujian.judul.toUpperCase()}
+                        </h2>
+                        <p class="text-xs font-bold text-gray-700 mt-1.5">
+                            Peserta: <span class="text-black">${teksSasaranKelas}</span>
+                        </p>
+                    </div>
+
+                    <!-- PEMBUKA -->
+                    <p class="text-sm text-gray-800 leading-relaxed mb-4 text-justify">
+                        <i>Assalamu'alaikum Warahmatullahi Wabarakatuh.</i> Diberitahukan kepada seluruh santri peserta ujian praktek agar mempersiapkan diri dengan sebaik-baiknya. Adapun aspek dan bobot kriteria yang akan dinilai oleh penguji pada materi <b>${ujian.shortName}</b> adalah sebagai berikut:
+                    </p>
+
+                    <!-- TABEL KRITERIA LENGKAP -->
+                    <table class="tabel-absen text-sm border-2 border-black w-full mb-5">
+                        <thead class="bg-emerald-100">
+                            <tr class="font-black uppercase tracking-wider text-emerald-950 text-center text-xs">
+                                <th class="py-2.5 px-2 w-12">No</th>
+                                <th class="py-2.5 px-3 text-left w-[28%]">Aspek yang Dinilai</th>
+                                <th class="py-2.5 px-3 text-left">Indikator / Rincian Penilaian</th>
+                                <th class="py-2.5 px-2 w-24">Skor Maks.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${barisKriteria}
+                            <tr class="bg-gray-100 font-black text-gray-900">
+                                <td colspan="3" class="py-2.5 px-3 text-right uppercase tracking-wider text-xs">Total Skor Maksimal</td>
+                                <td class="py-2.5 px-2 text-center text-base">${totalBobot}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- STANDAR PREDIKAT & IMBAUAN -->
+                    <div class="grid grid-cols-1 gap-3 mb-6">
+                        <div class="border-[1.5px] border-black rounded-lg p-3.5 bg-gray-50">
+                            <p class="text-xs font-black uppercase tracking-wider text-gray-900 mb-2">Standar Predikat Nilai:</p>
+                            <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold">
+                                <div class="border border-gray-400 rounded py-1.5 bg-white">90 – 100<br><span class="text-emerald-800">A (Sangat Baik)</span></div>
+                                <div class="border border-gray-400 rounded py-1.5 bg-white">80 – 89<br><span class="text-blue-800">B (Baik)</span></div>
+                                <div class="border border-gray-400 rounded py-1.5 bg-white">70 – 79<br><span class="text-amber-800">C (Cukup)</span></div>
+                                <div class="border border-gray-400 rounded py-1.5 bg-white">0 – 69<br><span class="text-rose-800">D (Kurang)</span></div>
+                            </div>
+                        </div>
+
+                        <div class="border-[1.5px] border-dashed border-gray-700 rounded-lg p-3.5 text-xs text-gray-800 leading-relaxed">
+                            <p class="font-black uppercase text-gray-900 mb-1">Perhatian Bagi Peserta Ujian:</p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Santri wajib hadir tepat waktu, berpakaian rapi, sopan, dan membawa perlengkapan ujian yang diperlukan.</li>
+                                <li>Utamakan adab, ketenangan, dan kejujuran selama pelaksanaan ujian praktek berlangsung.</li>
+                                <li>Pelajari dan latih setiap indikator penilaian di atas agar memperoleh hasil yang maksimal.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TANDA TANGAN PANITIA -->
+                <div class="mt-4 flex justify-end px-8 text-sm text-gray-900 area-ttd">
+                    <div class="text-center min-w-[230px]">
+                        <p>Bangkalan, .......................................</p>
+                        <p class="font-bold mt-0.5">Panitia Ujian Madrasah Darussalam,</p>
+                        <div class="h-16"></div>
+                        <p class="font-black underline underline-offset-4">( .................................................... )</p>
+                    </div>
+                </div>
+            </div>`;
+    });
+
+    closeAllPanels();
+    switchToPraktek();
+
+    const prefix = pilihan === 'SEMUA'
+        ? 'Pengumuman_Kriteria_Praktek_Lengkap'
+        : `Pengumuman_Kriteria_${daftarUjianDipilih[0].shortName.replace(/\s+/g, '_')}`;
+    jalankanPrint('print-praktek', prefix, 200, []);
+}
 
         // =========================================================
         // FITUR SERTIFIKAT (TOP 3 & BINTANG PELAJAR)
