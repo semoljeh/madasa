@@ -571,32 +571,64 @@
                     <div id="listCheckboxKelasPraktek" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto p-2 bg-slate-50 border-2 border-emerald-100 rounded-xl"></div>
                 </div>
 
-                <!-- Box Ringkasan Kriteria Penilaian Dinamis -->
-                <div id="boxInfoKriteriaPraktek" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-xs text-slate-700"></div>
+             <!-- Box Ringkasan Kriteria Penilaian Dinamis -->
+                <div id="boxInfoKriteriaPraktek" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 sm:p-3.5 text-xs text-slate-700"></div>
+				
+				
+				<!-- Pengaturan Nama Panitia, TTD & Stempel -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="inputNamaPanitiaPraktek" class="block text-[11px] font-bold text-emerald-900 uppercase tracking-wider">
+                            3. Nama Ustadz Panitia Ujian (Manual)
+                        </label>
+                        <button type="button" onclick="resetAsetPanitiaPraktek()" class="text-[10px] font-bold text-rose-600 hover:underline">
+                            Hapus TTD/Stempel
+                        </button>
+                    </div>
 
-                <!-- Tombol Aksi -->
-                <div class="space-y-2.5 pt-1">
-                    <button type="button" onclick="downloadExcelPraktek()" id="btnDownloadExcelPraktek" class="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <input type="text" id="inputNamaPanitiaPraktek" oninput="simpanAsetPanitiaPraktek()" placeholder="Contoh: Ust. Arom Kobama, SH." class="w-full bg-white border border-emerald-200 text-slate-800 py-2 px-3 rounded-lg font-semibold text-xs sm:text-sm focus:outline-none focus:border-emerald-600">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Upload TTD Panitia -->
+                        <div class="bg-white border border-dashed border-slate-300 rounded-lg p-2.5 text-center">
+                            <p class="text-[10px] font-bold text-slate-600 uppercase mb-1.5">TTD Panitia (.PNG)</p>
+                            <div class="h-12 flex items-center justify-center bg-slate-50 rounded border border-slate-100 mb-1.5 overflow-hidden">
+                                <img id="previewTtdPanitiaPraktek" alt="TTD Panitia" class="h-full max-w-full object-contain hidden">
+                                <span id="teksKosongTtdPanitia" class="text-[10px] text-slate-400 italic">Belum ada TTD</span>
+                            </div>
+                            <input type="file" id="fileTtdPanitiaPraktek" accept="image/png,image/jpeg" onchange="prosesGambarPanitiaPraktek(this, 'ttd')" class="block w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+                        </div>
+
+                        <!-- Upload Stempel -->
+                        <div class="bg-white border border-dashed border-slate-300 rounded-lg p-2.5 text-center">
+                            <p class="text-[10px] font-bold text-slate-600 uppercase mb-1.5">Stempel (.PNG)</p>
+                            <div class="h-12 flex items-center justify-center bg-slate-50 rounded border border-slate-100 mb-1.5 overflow-hidden">
+                                <img id="previewStempelPanitiaPraktek" alt="Stempel" class="h-full max-w-full object-contain hidden">
+                                <span id="teksKosongStempelPanitia" class="text-[10px] text-slate-400 italic">Belum ada stempel</span>
+                            </div>
+                            <input type="file" id="fileStempelPanitiaPraktek" accept="image/png,image/jpeg" onchange="prosesGambarPanitiaPraktek(this, 'stempel')" class="block w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-bold file:bg-amber-50 file:text-amber-800 hover:file:bg-amber-100 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+				
+				
+
+<!-- Tombol Aksi Responsif (Tanpa Preview Saja) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="downloadExcelPraktek()" id="btnDownloadExcelPraktek" class="py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 sm:col-span-2">
                         <i class="fas fa-file-excel text-base"></i>
                         <span>Download Excel (.xlsx)</span>
                     </button>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" onclick="previewCetakPraktek(false)" class="py-3 px-4 rounded-xl border-2 border-emerald-700 text-emerald-800 font-bold text-sm hover:bg-emerald-50 transition-all active:scale-95 flex items-center justify-center gap-2">
-                            <i class="fas fa-eye text-sm"></i>
-                            <span>Preview Saja</span>
-                        </button>
-						
-						<button type="button" onclick="cetakPengumumanPraktek()" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 font-black text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
-    <i class="fas fa-bullhorn text-sm"></i>
-    <span>Cetak Pengumuman Kriteria (1 Lembar/Praktek)</span>
-</button>
-						
-						
-                        <button type="button" onclick="previewCetakPraktek(true)" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
-                            <i class="fas fa-print text-sm"></i>
-                            <span>Cetak / Print F4</span>
-                        </button>
-                    </div>
+
+                    <button type="button" onclick="previewCetakPraktek(true)" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fas fa-print text-sm"></i>
+                        <span>Cetak / Print F4</span>
+                    </button>
+
+                    <button type="button" onclick="cetakPengumumanPraktek()" class="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-amber-950 font-black text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fas fa-bullhorn text-sm"></i>
+                        <span>Pengumuman Kriteria</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1273,57 +1305,222 @@ function getNamaFileDinamis(prefix, customKelasList = null) {
             if (jenjangA !== jenjangB) return jenjangA - jenjangB;
             return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
         }
+		
+		
+		
+		const STORAGE_KEY_PANITIA_PRAKTEK = 'madasa_praktek_panitia_v1';
+
+function ambilAsetPanitiaPraktek() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY_PANITIA_PRAKTEK);
+        return raw ? JSON.parse(raw) : { nama: '', ttd: '', stempel: '' };
+    } catch (e) {
+        return { nama: '', ttd: '', stempel: '' };
+    }
+}
+
+function renderPreviewAsetPanitiaPraktek(aset) {
+    const inpNama = document.getElementById('inputNamaPanitiaPraktek');
+    const imgTtd = document.getElementById('previewTtdPanitiaPraktek');
+    const txtTtd = document.getElementById('teksKosongTtdPanitia');
+    const imgStempel = document.getElementById('previewStempelPanitiaPraktek');
+    const txtStempel = document.getElementById('teksKosongStempelPanitia');
+
+    if (inpNama && inpNama.value !== (aset.nama || '')) {
+        inpNama.value = aset.nama || '';
+    }
+
+    if (imgTtd && txtTtd) {
+        if (aset.ttd) {
+            imgTtd.src = aset.ttd;
+            imgTtd.classList.remove('hidden');
+            txtTtd.classList.add('hidden');
+        } else {
+            imgTtd.removeAttribute('src');
+            imgTtd.classList.add('hidden');
+            txtTtd.classList.remove('hidden');
+        }
+    }
+
+    if (imgStempel && txtStempel) {
+        if (aset.stempel) {
+            imgStempel.src = aset.stempel;
+            imgStempel.classList.remove('hidden');
+            txtStempel.classList.add('hidden');
+        } else {
+            imgStempel.removeAttribute('src');
+            imgStempel.classList.add('hidden');
+            txtStempel.classList.remove('hidden');
+        }
+    }
+}
+
+function simpanAsetPanitiaPraktek() {
+    const lama = ambilAsetPanitiaPraktek();
+    const inpNama = document.getElementById('inputNamaPanitiaPraktek');
+    const dataBaru = {
+        nama: inpNama ? inpNama.value : (lama.nama || ''),
+        ttd: lama.ttd || '',
+        stempel: lama.stempel || ''
+    };
+    try {
+        localStorage.setItem(STORAGE_KEY_PANITIA_PRAKTEK, JSON.stringify(dataBaru));
+    } catch (e) {
+        showToast("Penyimpanan browser penuh. Gunakan gambar berukuran lebih kecil.", "error");
+    }
+}
+
+function prosesGambarPanitiaPraktek(inputEl, tipe) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        showToast("Ukuran gambar maksimal 5 MB.", "error");
+        inputEl.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+            const maxDim = 450;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+                const rasio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * rasio);
+                h = Math.round(h * rasio);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const isPng = file.type === 'image/png';
+            const dataUrl = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85);
+
+            const aset = ambilAsetPanitiaPraktek();
+            if (tipe === 'ttd') aset.ttd = dataUrl;
+            else aset.stempel = dataUrl;
+
+            try {
+                localStorage.setItem(STORAGE_KEY_PANITIA_PRAKTEK, JSON.stringify(aset));
+                renderPreviewAsetPanitiaPraktek(aset);
+                showToast(tipe === 'ttd' ? "TTD panitia tersimpan." : "Stempel tersimpan.", "success");
+            } catch (e) {
+                showToast("Gagal menyimpan gambar ke memori browser.", "error");
+            }
+            inputEl.value = '';
+        };
+        img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function resetAsetPanitiaPraktek() {
+    const aset = ambilAsetPanitiaPraktek();
+    aset.ttd = '';
+    aset.stempel = '';
+    localStorage.setItem(STORAGE_KEY_PANITIA_PRAKTEK, JSON.stringify(aset));
+    renderPreviewAsetPanitiaPraktek(aset);
+    showToast("TTD dan stempel panitia dihapus.", "info");
+}
 
 function bukaModalPraktek() {
-            if (semuaSantri.length === 0) {
-                showToast("Silakan tarik data santri terlebih dahulu!", "error");
-                return;
-            }
-            renderCheckboxKelasPraktek();
-            updatePreviewKriteriaPraktek();
-            openPanel('modalPraktekWrapper', 'praktek');
+    if (semuaSantri.length === 0) {
+        showToast("Silakan tarik data santri terlebih dahulu!", "error");
+        return;
+    }
+    renderCheckboxKelasPraktek();
+    updatePreviewKriteriaPraktek();
+    renderPreviewAsetPanitiaPraktek(ambilAsetPanitiaPraktek());
+    openPanel('modalPraktekWrapper', 'praktek');
+}
+
+function renderCheckboxKelasPraktek() {
+    const container = document.getElementById('listCheckboxKelasPraktek');
+    if (!container) return;
+
+    const hitungKelas = {};
+    semuaSantri.forEach(s => {
+        if (isKelasIbtSana(s.kelas)) {
+            hitungKelas[s.kelas] = (hitungKelas[s.kelas] || 0) + 1;
         }
+    });
 
-        function renderCheckboxKelasPraktek() {
-            const container = document.getElementById('listCheckboxKelasPraktek');
-            if (!container) return;
+    const daftarKelasIbtSana = Object.keys(hitungKelas).sort(sortKelasIbtSana);
+    if (daftarKelasIbtSana.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-4 text-xs font-semibold text-rose-600">Tidak ditemukan kelas IBT / Sanawiyah pada database santri.</div>`;
+        updateInfoKelasPraktek();
+        return;
+    }
 
-            const hitungKelas = {};
-            semuaSantri.forEach(s => {
-                if (isKelasIbtSana(s.kelas)) {
-                    hitungKelas[s.kelas] = (hitungKelas[s.kelas] || 0) + 1;
-                }
-            });
+    const checkedAtas = new Set(Array.from(document.querySelectorAll('.kelas-checkbox:checked')).map(cb => cb.value));
 
-            const daftarKelasIbtSana = Object.keys(hitungKelas).sort(sortKelasIbtSana);
-            if (daftarKelasIbtSana.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-4 text-xs font-semibold text-rose-600">Tidak ditemukan kelas IBT / Sanawiyah pada database santri.</div>`;
-                updateInfoKelasPraktek();
-                return;
-            }
+    let html = '';
+    daftarKelasIbtSana.forEach(kls => {
+        const jml = hitungKelas[kls];
+        const isIbt = getJenjangKelas(kls) === 'IBTIDAIYAH';
+        const badgeColor = isIbt ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700';
+        const isChecked = checkedAtas.has(kls) ? 'checked' : '';
 
-            const checkedAtas = new Set(Array.from(document.querySelectorAll('.kelas-checkbox:checked')).map(cb => cb.value));
+        html += `
+            <label class="flex items-center justify-between gap-2 px-2.5 py-2 bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 rounded-lg cursor-pointer transition-all min-w-0">
+                <span class="flex items-center gap-2 min-w-0 flex-1">
+                    <input type="checkbox" value="${kls}" data-jumlah="${jml}" onchange="updateInfoKelasPraktek()" ${isChecked} class="praktek-kelas-cb w-4 h-4 text-emerald-600 rounded border-emerald-300 accent-emerald-600 cursor-pointer shrink-0">
+                    <span class="text-xs font-bold text-slate-800 truncate" title="${kls}">${kls}</span>
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeColor} shrink-0 whitespace-nowrap">${jml} santri</span>
+            </label>`;
+    });
 
-            let html = '';
-            daftarKelasIbtSana.forEach(kls => {
-                const jml = hitungKelas[kls];
-                const isIbt = getJenjangKelas(kls) === 'IBTIDAIYAH';
-                const badgeColor = isIbt ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700';
-                const isChecked = checkedAtas.has(kls) ? 'checked' : '';
+    container.innerHTML = html;
+    updateInfoKelasPraktek();
+}
 
-                html += `
-                    <label class="flex items-center justify-between gap-2 px-2.5 py-2 bg-white border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 rounded-lg cursor-pointer transition-all">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <input type="checkbox" value="${kls}" data-jumlah="${jml}" onchange="updateInfoKelasPraktek()" ${isChecked} class="praktek-kelas-cb w-4 h-4 text-emerald-600 rounded border-emerald-300 accent-emerald-600 cursor-pointer shrink-0">
-                            <span class="text-xs font-bold text-slate-800 truncate" title="${kls}">${kls}</span>
-                        </div>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeColor} shrink-0">${jml}</span>
-                    </label>`;
-            });
+function updatePreviewKriteriaPraktek() {
+    const pilihan = document.getElementById('pilihUjianPraktek').value;
+    const box = document.getElementById('boxInfoKriteriaPraktek');
+    if (!box) return;
 
-            container.innerHTML = html;
-            updateInfoKelasPraktek();
-        }
+    if (pilihan === 'SEMUA') {
+        const listHtml = DAFTAR_UJIAN_PRAKTEK.map(u =>
+            `<li class="flex items-center justify-between gap-2 py-1 border-b border-emerald-100 last:border-0">
+                <span class="font-bold text-emerald-950 leading-snug">${u.judul}</span>
+                <span class="text-[10px] font-bold bg-white text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 shrink-0 whitespace-nowrap">${u.kriteria.length} Kolom</span>
+            </li>`
+        ).join('');
+
+        box.innerHTML = `
+            <p class="font-black text-emerald-900 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <i class="fas fa-list-check text-emerald-600"></i> Paket Lengkap 7 Ujian Praktek
+            </p>
+            <ul class="space-y-0.5">${listHtml}</ul>
+            <p class="text-[10px] text-emerald-700 font-semibold mt-2">*Excel otomatis membuat lembar tiap ujian per kelas + lembar Rekap Nilai Praktek.</p>`;
+    } else {
+        const u = DAFTAR_UJIAN_PRAKTEK[parseInt(pilihan, 10)];
+        if (!u) return;
+        const kHtml = u.kriteria.map((k, i) =>
+            `<li class="py-1.5 border-b border-emerald-100 last:border-0">
+                <div class="flex items-start justify-between gap-2 font-bold text-emerald-950">
+                    <span class="leading-snug">${i + 1}. ${k.nama}</span>
+                    <span class="text-[10px] text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded shrink-0 whitespace-nowrap">Maks. ${k.bobot}</span>
+                </div>
+                <p class="text-[10.5px] text-slate-600 leading-snug mt-0.5">${k.ket}</p>
+            </li>`
+        ).join('');
+
+        box.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1 border-b border-emerald-200/80">
+                <span class="font-black text-emerald-900 uppercase">${u.judul}</span>
+                <span class="text-[10px] font-black bg-emerald-700 text-white px-2 py-0.5 rounded whitespace-nowrap">${u.kriteria.length} Kolom Kriteria</span>
+            </div>
+            <ul class="space-y-0.5">${kHtml}</ul>`;
+    }
+}
 
         function pilihCepatKelasPraktek(mode) {
             document.querySelectorAll('.praktek-kelas-cb').forEach(cb => {
@@ -1864,7 +2061,7 @@ function bukaModalPraktek() {
 		
 		
 		
-		function cetakPengumumanPraktek() {
+function cetakPengumumanPraktek() {
     const pilihan = document.getElementById('pilihUjianPraktek').value;
     const daftarUjianDipilih = pilihan === 'SEMUA'
         ? DAFTAR_UJIAN_PRAKTEK
@@ -1872,6 +2069,20 @@ function bukaModalPraktek() {
 
     const strSemester = document.getElementById('inputSemester').value;
     const strTahun = document.getElementById('inputTahunAjaran').value;
+    const tglIndo = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    const tanggalCetak = `Bangkalan, ${tglIndo}`;
+
+    const asetPanitia = ambilAsetPanitiaPraktek();
+    const namaPanitiaTampil = (asetPanitia.nama && asetPanitia.nama.trim() !== '')
+        ? asetPanitia.nama.trim()
+        : '( .................................................... )';
+
+  const htmlStempelPanitia = asetPanitia.stempel
+        ? `<img src="${asetPanitia.stempel}" alt="Stempel" class="absolute left-12 -top-1 w-24 h-24 object-contain opacity-85 mix-blend-multiply pointer-events-none z-20">`
+        : '';
+    const htmlTtdPanitia = asetPanitia.ttd
+        ? `<img src="${asetPanitia.ttd}" alt="TTD Panitia" class="relative z-10 h-24 max-w-[240px] translate-y-2 mx-auto object-contain mix-blend-multiply">`
+        : '';
 
     const kelasTercentang = Array.from(document.querySelectorAll('.praktek-kelas-cb:checked')).map(cb => cb.value);
     const teksSasaranKelas = kelasTercentang.length > 0
@@ -1883,6 +2094,7 @@ function bukaModalPraktek() {
 
     daftarUjianDipilih.forEach((ujian) => {
         const totalBobot = ujian.kriteria.reduce((acc, k) => acc + (parseInt(k.bobot, 10) || 0), 0);
+        const judulBersih = ujian.judul.replace(/^\d+\.\s*/, '').toUpperCase();
         let barisKriteria = '';
 
         ujian.kriteria.forEach((k, idx) => {
@@ -1896,7 +2108,7 @@ function bukaModalPraktek() {
         });
 
         area.innerHTML += `
-            <div class="halaman-absen bg-white sm:shadow-[0_0_15px_rgba(0,0,0,0.05)] mb-10 mx-auto w-full max-w-[215.9mm] py-6 px-6 border border-gray-300 relative flex flex-col justify-between" style="box-sizing: border-box; min-height: 310mm;">
+            <div class="halaman-absen bg-white sm:shadow-[0_0_15px_rgba(0,0,0,0.05)] mb-10 mx-auto w-full max-w-[215.9mm] py-6 px-8 border border-gray-300 relative flex flex-col justify-between" style="box-sizing: border-box; min-height: 310mm;">
                 <div>
                     <!-- KOP MADRASAH -->
                     <div class="border-b-[4px] border-double border-black pb-3 mb-5 flex justify-between items-center">
@@ -1916,7 +2128,7 @@ function bukaModalPraktek() {
                             <p class="text-xs font-black uppercase tracking-[0.25em] text-gray-900">PENGUMUMAN UNTUK SANTRI</p>
                         </div>
                         <h2 class="text-xl md:text-2xl font-black uppercase text-emerald-900 tracking-wide mt-1">
-                            KRITERIA PENILAIAN ${ujian.judul.toUpperCase()}
+                            KRITERIA PENILAIAN ${judulBersih}
                         </h2>
                         <p class="text-xs font-bold text-gray-700 mt-1.5">
                             Peserta: <span class="text-black">${teksSasaranKelas}</span>
@@ -1970,15 +2182,19 @@ function bukaModalPraktek() {
                     </div>
                 </div>
 
-                <!-- TANDA TANGAN PANITIA -->
-                <div class="mt-4 flex justify-end px-8 text-sm text-gray-900 area-ttd">
-                    <div class="text-center min-w-[230px]">
-                        <p>Bangkalan, .......................................</p>
+            <!-- TANDA TANGAN PANITIA -->
+                <div class="mt-2 flex justify-end px-8 text-sm text-gray-900 area-ttd">
+                    <div class="text-center min-w-[250px] leading-tight">
+                        <p>${tanggalCetak}</p>
                         <p class="font-bold mt-0.5">Panitia Ujian Madrasah Darussalam,</p>
-                        <div class="h-16"></div>
-                        <p class="font-black underline underline-offset-4">( .................................................... )</p>
+                        <div class="relative h-24 flex items-center justify-center my-0">
+                            ${htmlStempelPanitia}
+                            ${htmlTtdPanitia}
+                        </div>
+                        <p class="font-black underline underline-offset-4 mt-1">${namaPanitiaTampil}</p>
                     </div>
                 </div>
+				
             </div>`;
     });
 
