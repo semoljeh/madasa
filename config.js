@@ -1,4 +1,4 @@
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbyikQ5DtbbiQC_mvM-qTrzZavRwVdsvbHItGpdO5pMIa1gllnY1WMl89iv7wAjUC2YmIA/exec';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyuw1L2TKsxb2MLxFLJaHYDeoV2RuLmBzj2beB5qwXxUs12K1friB4VCDLjeTrlvyEIlg/exec';
 
 // Gunakan URL unik pada setiap request agar browser/proxy tidak memakai ulang
 // redirect sementara ContentService Google Apps Script.
