@@ -674,7 +674,7 @@
                             Setup Ruangan
                         </label>
 
-                        <input type="text" id="inputRuang" placeholder="Misal: 7 atau Aula,01" value="7" class="w-full bg-white border-2 border-emerald-100 text-emerald-900 py-3.5 px-3 rounded-xl focus:outline-none focus:border-emerald-600 transition-all font-bold shadow-sm text-center text-sm" title="Ketik jumlah atau nama dipisah koma">
+                        <input type="text" id="inputRuang" placeholder="Misal: 5 atau Aula,01" value="5" class="w-full bg-white border-2 border-emerald-100 text-emerald-900 py-3.5 px-3 rounded-xl focus:outline-none focus:border-emerald-600 transition-all font-bold shadow-sm text-center text-sm" title="Ketik jumlah atau nama dipisah koma">
 
                         <button type="button" id="btnRuangManual" onclick="toggleManualRuangPanel()" class="hidden w-full bg-emerald-50 border-2 border-emerald-300 text-emerald-900 py-3.5 px-4 rounded-xl focus:outline-none hover:border-emerald-500 transition-all font-bold shadow-sm text-center text-sm flex justify-between items-center active:scale-[0.98]">
                             <span>Atur Ruang Manual</span>
@@ -710,100 +710,23 @@
                             </button>
                         </div>
 
-                        <!-- BARIS 2: MENU CETAK DOKUMEN (RESPONSIVE GRID) -->
-                        <div>
-                            <p class="text-[10px] font-bold text-emerald-800/70 uppercase tracking-widest mb-2">Menu Cetak Dokumen</p>
-                            <div class="grid grid-cols-1 min-[320px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3">
-
-                                <button onclick="cetakKartu()" id="btnCetakKartu" class="bg-[#D4AF37] text-yellow-950 border border-[#b8952b] py-3 px-3.5 rounded-xl font-black shadow-md hover:bg-[#F2C94C] transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
-                                    <span class="text-xs sm:text-sm">Kartu Ujian</span>
-                                </button>
-
-                                <button onclick="cetakAbsen()" id="btnCetakAbsen" class="bg-indigo-600 text-white border border-indigo-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-indigo-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                                    <span class="text-xs sm:text-sm">Absen Ujian</span>
-                                </button>
-
-                                <button onclick="cetakAbsenRaport()" id="btnCetakAbsenRaport" class="bg-sky-600 text-white border border-sky-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-sky-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Absen Raport</span>
-                                </button>
-
-                                <button onclick="cetakDenah()" id="btnCetakDenah" class="bg-blue-600 text-white border border-blue-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-blue-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Denah Ruang</span>
-                                </button>
-
-                                <button onclick="cetakKartuWali()" id="btnCetakWali" class="bg-teal-600 text-white border border-teal-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-teal-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4v-3.252a1 1 0 01.293-.707l8.96-8.96A6 6 0 0115 7z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Akun Wali</span>
-                                </button>
-
-                                <button onclick="cetakLabelRaport()" id="btnCetakLabel" class="bg-rose-600 text-white border border-rose-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-rose-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Label Raport</span>
-                                </button>
-
-                                <button onclick="bukaModalPembayaran()" id="btnCetakPembayaran" class="bg-amber-600 text-white border border-amber-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-amber-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Daftar Bayar</span>
-                                </button>
-
-                                <button onclick="cetakFotoSantri()" id="btnCetakFoto" class="bg-purple-600 text-white border border-purple-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-purple-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 btn-butuh-data">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Foto 3x4</span>
-                                </button>
-
-                                <!-- TOMBOL BARU: PENILAIAN UJIAN PRAKTEK (IBT & SANAWIYAH) -->
-                                <button onclick="bukaModalPraktek()" id="btnPenilaianPraktek" class="bg-emerald-700 text-white border border-emerald-800 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-emerald-600 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 col-span-1 min-[320px]:col-span-2 sm:col-span-1 lg:col-span-2 btn-butuh-data">
-                                    <i class="fas fa-file-excel text-sm flex-none text-emerald-200"></i>
-                                    <span class="text-xs sm:text-sm">Penilaian Praktek (IBT &amp; Sana)</span>
-                                </button>
-
-                                <!-- TOMBOL CETAK SERTIFIKAT RANKING & BINTANG PELAJAR -->
-                                <button onclick="bukaModalSertifikat()" id="btnCetakSertifikat" class="bg-emerald-800 text-amber-300 border border-amber-400/60 py-3 px-3.5 rounded-xl font-black shadow-md hover:bg-emerald-700 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 col-span-1 min-[320px]:col-span-2 sm:col-span-2 lg:col-span-2">
-                                    <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
-                                    <span class="text-xs sm:text-sm">Cetak Sertifikat (Ranking 1-3 &amp; Bintang Pelajar)</span>
-                                </button>
-
-                                <!-- TOMBOL CETAK JADWAL UJIAN TK / RA -->
-                                <button onclick="bukaModalJadwalTK()" id="btnCetakJadwalTK" class="bg-pink-600 text-white border border-pink-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-pink-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 col-span-1 min-[320px]:col-span-2 sm:col-span-1 lg:col-span-2">
-                                    <i class="fas fa-calendar-alt text-sm flex-none text-pink-100"></i>
-                                    <span class="text-xs sm:text-sm">Jadwal Ujian TK / RA</span>
-                                </button>
-
-                                <!-- TOMBOL BARU: PENILAIAN UJIAN TK / RA (PER MAPEL KELAS) -->
-                                <button onclick="bukaModalPenilaianTK()" id="btnPenilaianTK" class="bg-fuchsia-700 text-white border border-fuchsia-800 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-fuchsia-600 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 col-span-1 min-[320px]:col-span-2 sm:col-span-2 lg:col-span-2">
-                                    <i class="fas fa-clipboard-check text-sm flex-none text-fuchsia-200"></i>
-                                    <span class="text-xs sm:text-sm">Penilaian Ujian TK / RA (Per Mapel)</span>
-                                </button>
-
-                                <!-- TOMBOL BARU: KONTROLAN KITAB & BUKU (PER KELAS / SANTRI) -->
-                                <button onclick="bukaModalKontrolanKitab()" id="btnKontrolanKitab" class="bg-cyan-700 text-white border border-cyan-800 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-cyan-600 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 col-span-1 min-[320px]:col-span-2 sm:col-span-1 lg:col-span-2">
-                                    <i class="fas fa-book-reader text-sm flex-none text-cyan-200"></i>
-                                    <span class="text-xs sm:text-sm">Kontrolan Kitab &amp; Buku</span>
-                                </button>
-
-                                <!-- TOMBOL BARU: UNDANGAN PENGAMBILAN RAPORT (PER SANTRI) -->
-                                <button onclick="bukaModalUndanganRaport()" id="btnUndanganRaport" class="bg-violet-700 text-white border border-violet-800 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-violet-600 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 col-span-1 min-[320px]:col-span-2 sm:col-span-2 lg:col-span-2">
-                                    <i class="fas fa-envelope-open-text text-sm flex-none text-violet-200"></i>
-                                    <span class="text-xs sm:text-sm">Undangan Pengambilan Raport</span>
-                                </button>
-
-                                <!-- TOMBOL BARU: JADWAL UJIAN TERTULIS (IBT & SANAWIYAH) -->
-                                <button onclick="bukaModalJadwalTulis()" id="btnJadwalTulis" class="bg-orange-600 text-white border border-orange-700 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-orange-500 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 col-span-1 min-[320px]:col-span-2 sm:col-span-1 lg:col-span-2">
-                                    <i class="fas fa-calendar-week text-sm flex-none text-orange-100"></i>
-                                    <span class="text-xs sm:text-sm">Jadwal Ujian Tertulis (IBT &amp; Sana)</span>
-                                </button>
-
-                                <!-- TOMBOL BARU: LABEL NOMOR MEJA UJIAN (TEMPEL DI BANGKU) -->
-                                <button onclick="cetakLabelMeja()" id="btnCetakLabelMeja" class="bg-slate-700 text-white border border-slate-800 py-3 px-3.5 rounded-xl font-bold shadow-md hover:bg-slate-600 transition-all hover:-translate-y-0.5 active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50 disabled:active:scale-100 col-span-1 min-[320px]:col-span-2 sm:col-span-2 lg:col-span-2 btn-butuh-data">
-                                    <i class="fas fa-chair text-sm flex-none text-amber-300"></i>
-                                    <span class="text-xs sm:text-sm">Label Nomor Meja Ujian</span>
-                                </button>
-
-                            </div>
+                        <!-- BARIS 2: TOMBOL NAVIGASI MENU CETAK DOKUMEN -->
+                        <div class="pt-1">
+                            <button type="button" onclick="bukaNavMenuCetak()" id="btnBukaNavMenu" class="w-full bg-gradient-to-r from-[#0a5c40] via-emerald-800 to-[#063e2a] hover:from-emerald-800 hover:to-emerald-900 text-white py-3.5 px-4 rounded-xl font-bold shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 active:scale-[0.98] border border-[#D4AF37]/70 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0 text-left">
+                                    <div class="w-9 h-9 rounded-lg bg-[#D4AF37]/20 border border-[#D4AF37]/60 flex items-center justify-center shrink-0">
+                                        <i class="fas fa-th-large text-[#F2C94C] text-base"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs sm:text-sm font-black tracking-wide uppercase leading-tight truncate">Buka Menu Cetak Dokumen</p>
+                                        <p class="text-[10px] sm:text-[11px] text-emerald-100/90 font-medium truncate mt-0.5">Kartu, Absen, Denah, Label, Jadwal, Praktek, Undangan &amp; Sertifikat</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="bg-[#D4AF37] text-yellow-950 text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm">16 Menu</span>
+                                    <i class="fas fa-chevron-right text-[#F2C94C] text-xs"></i>
+                                </div>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -890,6 +813,143 @@
     <!-- AREA CETAK JADWAL UJIAN TERTULIS (IBT & SANAWIYAH) -->
     <div id="areaJadwalTulis" class="hidden relative z-10 pb-10 mt-6 md:mt-0 w-full overflow-visible">
         <div id="kertasJadwalTulisWrapper" class="flex flex-col transition-transform duration-300 shrink-0" style="width: 215.9mm; min-width: 215.9mm;"></div>
+    </div>
+
+    <!-- DRAWER / BOTTOM SHEET NAVIGASI MENU CETAK DOKUMEN (SUPPORT BACK BUTTON HP) -->
+    <div id="modalNavMenuWrapper" class="hidden fixed inset-0 z-[115] no-print flex items-end md:items-center justify-center">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] transition-opacity" onclick="closeAllPanels()"></div>
+        <div class="relative z-[116] bg-[#FDFBF3] md:bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.25)] md:shadow-2xl mobile-bottom-sheet md:!animate-none border-t-4 md:border-2 border-[#D4AF37] flex flex-col max-h-[88vh] overflow-hidden">
+            <!-- Handle bar khusus HP -->
+            <div class="md:hidden flex justify-center pt-2.5 pb-1 bg-gradient-to-r from-[#0a5c40] to-[#063e2a]">
+                <div class="w-12 h-1.5 rounded-full bg-white/30"></div>
+            </div>
+
+            <!-- Header Navigasi -->
+            <div class="bg-gradient-to-r from-[#0a5c40] to-[#063e2a] px-5 py-3.5 md:py-4 flex items-center justify-between gap-3 border-b-2 border-[#D4AF37] shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 border border-[#D4AF37]/70 flex items-center justify-center shrink-0">
+                        <i class="fas fa-print text-[#F2C94C] text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-black text-white uppercase tracking-wide truncate">Navigasi Menu Cetak</h3>
+                        <p class="text-[10px] sm:text-[11px] text-emerald-100/90 truncate">Tekan tombol Kembali di HP untuk menutup menu ini</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAllPanels()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center font-bold transition-colors shrink-0">✕</button>
+            </div>
+
+            <!-- Isi Menu Terkelompok -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+
+                <!-- KATEGORI 1: UJIAN & RUANGAN -->
+                <div>
+                    <p class="text-[10px] font-black text-emerald-800 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#D4AF37]"></span>
+                        Ujian &amp; Ruangan <span class="text-[9px] font-semibold text-slate-400 normal-case">(Perlu Tarik &amp; Proses Data)</span>
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button onclick="cetakKartu()" id="btnCetakKartu" class="bg-[#D4AF37] text-yellow-950 border border-[#b8952b] py-2.5 px-3 rounded-xl font-black shadow-sm hover:bg-[#F2C94C] transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
+                            <span class="text-xs">Kartu Ujian</span>
+                        </button>
+
+                        <button onclick="cetakAbsen()" id="btnCetakAbsen" class="bg-indigo-600 text-white border border-indigo-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-indigo-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                            <span class="text-xs">Absen Ujian</span>
+                        </button>
+
+                        <button onclick="cetakDenah()" id="btnCetakDenah" class="bg-blue-600 text-white border border-blue-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-blue-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                            <span class="text-xs">Denah Ruang</span>
+                        </button>
+
+                        <button onclick="cetakLabelMeja()" id="btnCetakLabelMeja" class="bg-slate-700 text-white border border-slate-800 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-slate-600 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <i class="fas fa-chair text-xs flex-none text-amber-300"></i>
+                            <span class="text-xs">Label Meja</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KATEGORI 2: ADMINISTRASI, WALI & RAPORT -->
+                <div>
+                    <p class="text-[10px] font-black text-emerald-800 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                        Administrasi, Wali &amp; Raport
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <button onclick="cetakAbsenRaport()" id="btnCetakAbsenRaport" class="bg-sky-600 text-white border border-sky-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-sky-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span class="text-xs">Absen Raport</span>
+                        </button>
+
+                        <button onclick="cetakKartuWali()" id="btnCetakWali" class="bg-teal-600 text-white border border-teal-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-teal-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4v-3.252a1 1 0 01.293-.707l8.96-8.96A6 6 0 0115 7z"></path></svg>
+                            <span class="text-xs">Akun Wali</span>
+                        </button>
+
+                        <button onclick="cetakLabelRaport()" id="btnCetakLabel" class="bg-rose-600 text-white border border-rose-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-rose-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                            <span class="text-xs">Label Raport</span>
+                        </button>
+
+                        <button onclick="bukaModalPembayaran()" id="btnCetakPembayaran" class="bg-amber-600 text-white border border-amber-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-amber-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span class="text-xs">Daftar Bayar</span>
+                        </button>
+
+                        <button onclick="cetakFotoSantri()" id="btnCetakFoto" class="bg-purple-600 text-white border border-purple-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-purple-500 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span class="text-xs">Foto 3x4</span>
+                        </button>
+
+                        <button onclick="bukaModalUndanganRaport()" id="btnUndanganRaport" class="bg-violet-700 text-white border border-violet-800 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-violet-600 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <i class="fas fa-envelope-open-text text-xs flex-none text-violet-200"></i>
+                            <span class="text-xs">Undangan Raport</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KATEGORI 3: JADWAL, PENILAIAN, KONTROLAN & SERTIFIKAT -->
+                <div>
+                    <p class="text-[10px] font-black text-emerald-800 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                        Jadwal, Penilaian, Kontrolan &amp; Sertifikat
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button onclick="bukaModalJadwalTulis()" id="btnJadwalTulis" class="bg-orange-600 text-white border border-orange-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-orange-500 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <i class="fas fa-calendar-week text-sm flex-none text-orange-100"></i>
+                            <span class="text-xs">Jadwal Ujian Tertulis (IBT &amp; Sana)</span>
+                        </button>
+
+                        <button onclick="bukaModalPenilaianPraktekSafe()" id="btnPenilaianPraktek" class="bg-emerald-700 text-white border border-emerald-800 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-emerald-600 transition-all active:scale-95 flex justify-center items-center gap-2 btn-butuh-data">
+                            <i class="fas fa-file-excel text-sm flex-none text-emerald-200"></i>
+                            <span class="text-xs">Penilaian Praktek (IBT &amp; Sana)</span>
+                        </button>
+
+                        <button onclick="bukaModalJadwalTK()" id="btnCetakJadwalTK" class="bg-pink-600 text-white border border-pink-700 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-pink-500 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <i class="fas fa-calendar-alt text-sm flex-none text-pink-100"></i>
+                            <span class="text-xs">Jadwal Ujian TK / RA</span>
+                        </button>
+
+                        <button onclick="bukaModalPenilaianTK()" id="btnPenilaianTK" class="bg-fuchsia-700 text-white border border-fuchsia-800 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-fuchsia-600 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <i class="fas fa-clipboard-check text-sm flex-none text-fuchsia-200"></i>
+                            <span class="text-xs">Penilaian Ujian TK / RA (Per Mapel)</span>
+                        </button>
+
+                        <button onclick="bukaModalKontrolanKitab()" id="btnKontrolanKitab" class="bg-cyan-700 text-white border border-cyan-800 py-2.5 px-3 rounded-xl font-bold shadow-sm hover:bg-cyan-600 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <i class="fas fa-book-reader text-sm flex-none text-cyan-200"></i>
+                            <span class="text-xs">Kontrolan Kitab &amp; Buku</span>
+                        </button>
+
+                        <button onclick="bukaModalSertifikat()" id="btnCetakSertifikat" class="bg-emerald-800 text-amber-300 border border-amber-400/60 py-2.5 px-3 rounded-xl font-black shadow-sm hover:bg-emerald-700 transition-all active:scale-95 flex justify-center items-center gap-2">
+                            <svg class="w-4 h-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+                            <span class="text-xs">Sertifikat (Ranking &amp; Bintang Pelajar)</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </div>
 
    <!-- MODAL PENILAIAN UJIAN PRAKTEK (PILIH KELAS MANUAL + SUPPORT BACK BUTTON HP) -->
@@ -1576,19 +1636,61 @@
             return true;
         }
 
+        function bukaNavMenuCetak() {
+            openPanel('modalNavMenuWrapper', 'menucetak');
+        }
+
+        function bukaModalPenilaianPraktekSafe() {
+            bukaModalPraktek();
+        }
+
         function openPanel(panelId, hash) {
-            if (isPanelOpen) return;
-            document.getElementById(panelId).classList.remove('hidden');
+            const target = document.getElementById(panelId);
+            if (!target) return;
+
+            const allPanels = [
+                'modalNavMenuWrapper',
+                'panelKelasWrapper',
+                'panelRuangWrapper',
+                'modalPembayaranWrapper',
+                'modalSertifikatWrapper',
+                'modalPraktekWrapper',
+                'modalJadwalTKWrapper',
+                'modalPenilaianTKWrapper',
+                'modalKontrolanWrapper',
+                'modalUndanganWrapper',
+                'modalJadwalTulisWrapper'
+            ];
+
+            // Jika panel lain (misal Navigasi Menu) sedang terbuka, tutup dulu lalu ganti ke panel baru
+            const wasOpen = isPanelOpen;
+            allPanels.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && id !== panelId && !el.classList.contains('hidden')) {
+                    el.classList.add('hidden');
+                    if (id === 'panelKelasWrapper') {
+                        document.getElementById('iconDropdown')?.classList.remove('rotate-180');
+                    }
+                }
+            });
+
+            target.classList.remove('hidden');
             if (panelId === 'panelKelasWrapper') {
-                document.getElementById('iconDropdown').classList.add('rotate-180');
+                document.getElementById('iconDropdown')?.classList.add('rotate-180');
             }
+
             isPanelOpen = true;
-            history.pushState({ popup: panelId }, "", "#" + hash);
+            if (wasOpen) {
+                history.replaceState({ popup: panelId }, "", "#" + hash);
+            } else {
+                history.pushState({ popup: panelId }, "", "#" + hash);
+            }
         }
 
         function closeAllPanels(fromPopState = false) {
             let closedSomething = false;
             const panels = [
+                'modalNavMenuWrapper',
                 'panelKelasWrapper',
                 'panelRuangWrapper',
                 'modalPembayaranWrapper',
@@ -1992,6 +2094,7 @@ function getNamaFileDinamis(prefix, customKelasList = null) {
         }
 
         function jalankanPrint(printClass, prefixNama, delay = 150, customKelasList = null) {
+            closeAllPanels();
             bersihkanKelasPrint();
             document.body.classList.add(printClass);
             let originalTitle = document.title;
