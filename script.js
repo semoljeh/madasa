@@ -1062,6 +1062,7 @@ async function generateTabelAbsen() {
             formData.append('action', 'getDataNilai');
             formData.append('token', sessionStorage.getItem('tokenMadasa'));
             formData.append('kelas', kelas);
+			formData.append('untuk_pengaturan', 'ya');
 
             const response = await gasFetch({ method: 'POST', body: formData });
             if (!response.ok) throw new Error('Respons server tidak valid.');
@@ -1984,6 +1985,7 @@ function loadSettingRapor() {
     const formData = new URLSearchParams(); 
     formData.append('action', 'getPengaturan'); 
     formData.append('kelas', kelas); 
+	formData.append('untuk_pengaturan', 'ya');
 
     gasFetch( {method:'POST', body:formData}).then(r=>r.json()).then(res => { 
         showLoading(false); 
@@ -2016,6 +2018,7 @@ function loadSettingRapor() {
         document.getElementById('set_mapel_praktek').value = res.mapel_praktek || ''; 
         document.getElementById('set_mapel_baca').value = res.mapel_baca || ''; 
         document.getElementById('set_kamus').value = res.kamus || '';
+		aturMapelBySemester();
 
         // PERBAIKAN: Menggunakan endpoint Thumbnail (Sama seperti foto profil santri yang terbukti lolos dari blokir)
         // Ditambah Anti-Cache (Timestamp) agar sisa memori error di browser terhapus paksa.
@@ -4629,4 +4632,40 @@ function bukaModalCropDariWebcam(dataUri) {
         autoCropArea: 0.9,
         background: false
     });
+}
+
+// =========================================================
+// PENANDA VISUAL MAPEL PRAKTEK & MEMBACA SAAT SEMESTER GANJIL
+// (Data tetap utuh di Google Sheets, disembunyikan otomatis oleh server)
+// =========================================================
+function aturMapelBySemester() {
+    const kelas = document.getElementById('settingKelas').value;
+    if (!kelas || kelas.toUpperCase().includes('TK')) return;
+
+    const semester = document.getElementById('set_semester').value || '';
+    const elPraktek = document.getElementById('set_mapel_praktek');
+    const elBaca = document.getElementById('set_mapel_baca');
+    if (!elPraktek || !elBaca) return;
+
+    const isGanjil = semester.toLowerCase().includes('ganjil');
+
+    [elPraktek, elBaca].forEach(el => {
+        if (isGanjil) {
+            el.classList.add('opacity-50', 'bg-gray-100');
+        } else {
+            el.classList.remove('opacity-50', 'bg-gray-100');
+        }
+    });
+
+    let infoEl = document.getElementById('infoSemesterGanjilMapel');
+    if (!infoEl) {
+        infoEl = document.createElement('div');
+        infoEl.id = 'infoSemesterGanjilMapel';
+        infoEl.className = 'mb-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hidden';
+        infoEl.innerHTML = '<i class="fas fa-info-circle mr-1"></i> Mode <b>Semester Ganjil</b> aktif: Mapel <b>B. Ujian Praktek</b> &amp; <b>C. Ujian Membaca</b> otomatis disembunyikan di Input Nilai, Pantau Nilai, Ranking, &amp; Rapor untuk semua guru. Teks di bawah tetap tersimpan aman untuk Semester Genap.';
+        elPraktek.parentElement.parentElement.insertBefore(infoEl, elPraktek.parentElement);
+    }
+
+    if (isGanjil) infoEl.classList.remove('hidden');
+    else infoEl.classList.add('hidden');
 }

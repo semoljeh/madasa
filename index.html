@@ -850,7 +850,8 @@ OneSignalDeferred.push(async function(OneSignal) {
 									
                                    <div>
     <label class="text-xs font-bold text-gray-600">Semester</label>
-    <select id="set_semester" class="w-full p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-emerald-500 outline-none cursor-pointer">
+   <select id="set_semester" onchange="aturMapelBySemester()" class="w-full p-2.5 border border-gray-300 rounded-lg text-sm focus:ring-emerald-500 outline-none cursor-pointer">
+
         <option value="1 (Ganjil)">1 (Ganjil)</option>
         <option value="2 (Genap)" selected>2 (Genap)</option>
         <option value="Cawu - I">Cawu - I</option>

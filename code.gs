@@ -310,6 +310,7 @@ function doPost(e) {
     // IZINKAN WALI SANTRI MENARIK DATA INI TANPA TOKEN LOGIN
     if (action === 'getSantri') return ambilDataSantri();
     if (action === 'getAllMapel') return getAllMapel();
+    if (action === 'getAllMapelTK') return getAllMapelTK();
     if (action === 'getStatusAbsen') return getStatusAbsen();
     if (action === 'getAbsenHariIni') return getAbsenHariIni(e);
     if (action === 'getDataNilai') return getDataNilai(e);
@@ -935,15 +936,38 @@ function ambilMapWaliKelas_(ss) {
   return mapWali;
 }
 
+function ambilMapSemesterKelas_(ss) {
+  var mapSem = {};
+  var sheetSet = ss.getSheetByName('SETTING_RAPOR');
+  if (!sheetSet || sheetSet.getLastRow() < 2) return mapSem;
+
+  var data = sheetSet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    var k = normalisasiHeaderNilai_(data[i][0]);
+    if (!k) continue;
+    mapSem[k] = String(data[i][1] || '').trim();
+  }
+  return mapSem;
+}
+
+function isSemesterGanjilKelas_(ss, kelas) {
+  var mapSem = ambilMapSemesterKelas_(ss);
+  var sem = mapSem[normalisasiHeaderNilai_(kelas)] || '';
+  return sem.toLowerCase().indexOf('ganjil') !== -1;
+}
+
 function ambilDaftarMapelKelas_(ss, kelas) {
   var sheetMapel = ss.getSheetByName('MASTER_MAPEL');
   if (!sheetMapel || sheetMapel.getLastRow() < 2) return [];
   var data = sheetMapel.getDataRange().getValues();
   var target = normalisasiHeaderNilai_(kelas);
+  var isGanjil = isSemesterGanjilKelas_(ss, kelas);
+  var batasKolom = isGanjil ? 1 : 3; // Ganjil: hanya kolom 1 (Tulis). Genap: kolom 1-3 (Tulis, Praktek, Baca)
+
   for (var i = 1; i < data.length; i++) {
     if (normalisasiHeaderNilai_(data[i][0]) !== target) continue;
     var hasil = [];
-    for (var c = 1; c <= 3; c++) {
+    for (var c = 1; c <= batasKolom; c++) {
       String(data[i][c] || '').split(',').forEach(function(m) {
         var nama = String(m || '').trim();
         if (nama && hasil.map(normalisasiHeaderNilai_).indexOf(normalisasiHeaderNilai_(nama)) === -1) hasil.push(nama);
@@ -953,6 +977,7 @@ function ambilDaftarMapelKelas_(ss, kelas) {
   }
   return [];
 }
+
 
 function hitungNilaiAktualNonTK_(row, headers, mapelWajib) {
   var total = 0;
@@ -1393,7 +1418,7 @@ function getPengaturan(e) {
     }
   }
 
-  // 5. Ambil Setup Mata Pelajaran
+    // 5. Ambil Setup Mata Pelajaran
   var sheetMapel = ss.getSheetByName('MASTER_MAPEL');
   var mTulis = "", mPraktek = "", mBaca = "", mKamus = "";
   if(sheetMapel) {
@@ -1409,7 +1434,19 @@ function getPengaturan(e) {
     }
   }
 
+  // Jika dipanggil oleh Rapor / Portal Wali saat Semester Ganjil,
+  // kirim Praktek & Baca kosong (tanpa menghapus data asli di Google Sheets).
+  // Jika dipanggil halaman Pengaturan (untuk_pengaturan === 'ya'), tetap kirim data aslinya.
+  var isGanjil = String(setUmum.semester || '').toLowerCase().indexOf('ganjil') !== -1;
+  var untukPengaturan = String(e.parameter.untuk_pengaturan || '') === 'ya';
+
+  if (isGanjil && !untukPengaturan) {
+    mPraktek = "";
+    mBaca = "";
+  }
+
   return responSukses({ umum: setUmum, detail: detSantri, mapel_tulis: mTulis, mapel_praktek: mPraktek, mapel_baca: mBaca, kamus: mKamus });
+
 }
 
 // =================================================================
@@ -1596,27 +1633,32 @@ function kirimNotifLogin(e) {
 function getAllMapel() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheetMapel = ss.getSheetByName('MASTER_MAPEL');
+  var mapSem = ambilMapSemesterKelas_(ss);
   var mapelDict = {};
   if(sheetMapel) {
     var dMapel = sheetMapel.getDataRange().getValues();
     for(var i=1; i<dMapel.length; i++) {
-      var arrTulis = dMapel[i][1].toString().split(',').map(function(s){return s.trim();}).filter(function(s){return s!=="";});
-      var arrPraktek = dMapel[i][2].toString().split(',').map(function(s){return s.trim();}).filter(function(s){return s!=="";});
-      var arrBaca = dMapel[i][3].toString().split(',').map(function(s){return s.trim();}).filter(function(s){return s!=="";});
-      
       var namaKelas = dMapel[i][0].toString().trim();
-      if(namaKelas !== "") {
-          mapelDict[namaKelas] = { 
-              semua: arrTulis.concat(arrPraktek).concat(arrBaca),
-              tulis: arrTulis, 
-              praktek: arrPraktek, 
-              baca: arrBaca 
-          };
-      }
+      if(namaKelas === "") continue;
+
+      var semKelas = mapSem[normalisasiHeaderNilai_(namaKelas)] || '';
+      var isGanjil = semKelas.toLowerCase().indexOf('ganjil') !== -1;
+
+      var arrTulis = dMapel[i][1].toString().split(',').map(function(s){return s.trim();}).filter(function(s){return s!=="";});
+      var arrPraktek = isGanjil ? [] : dMapel[i][2].toString().split(',').map(function(s){return s.trim();}).filter(function(s){return s!=="";});
+      var arrBaca = isGanjil ? [] : dMapel[i][3].toString().split(',').map(function(s){return s.trim();}).filter(function(s){return s!=="";});
+
+      mapelDict[namaKelas] = { 
+          semua: arrTulis.concat(arrPraktek).concat(arrBaca),
+          tulis: arrTulis, 
+          praktek: arrPraktek, 
+          baca: arrBaca 
+      };
     }
   }
   return responSukses({ data: mapelDict });
 }
+
 
 // =================================================================
 // FUNGSI IMPORT SANTRI MASSAL (EXCEL/CSV) - DIPERBAIKI (BATCH UPDATE)
@@ -3049,4 +3091,53 @@ function resetDataSpp(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// =================================================================
+// PENARIK SELURUH MASTER MAPEL TK UNTUK CETAK JADWAL
+// =================================================================
+function getAllMapelTK() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('MASTER_MAPEL_TK');
+  var hasil = {};
+
+  if (sheet && sheet.getLastRow() >= 2) {
+    var data = sheet.getDataRange().getValues();
+    for (var i = 1; i < data.length; i++) {
+      var kelas = String(data[i][0] || '').trim();
+      var hari = String(data[i][1] || '').trim();
+      var m1 = String(data[i][2] || '').trim();
+      var m2 = String(data[i][3] || '').trim();
+
+      if (!kelas || !hari) continue;
+      if (!hasil[kelas]) hasil[kelas] = {};
+      hasil[kelas][hari] = { m1: m1, m2: m2 };
+    }
+  }
+
+  // Fallback: jika MASTER_MAPEL_TK belum terisi untuk suatu kelas TK,
+  // coba baca otomatis dari sheet "NILAI TK..." yang sudah ada
+  var sheets = ss.getSheets();
+  for (var s = 0; s < sheets.length; s++) {
+    var namaSheet = sheets[s].getName();
+    if (namaSheet.toUpperCase().indexOf('NILAI ') === 0 && /(TK|RA|TPQ)/i.test(namaSheet)) {
+      var kelasTK = namaSheet.replace(/^NILAI\s+/i, '').trim();
+      if (sheets[s].getLastRow() < 2) continue;
+
+      var dataNilai = sheets[s].getDataRange().getValues();
+      for (var r = 1; r < dataNilai.length; r++) {
+        var h = String(dataNilai[r][3] || '').trim();
+        var mapel1 = String(dataNilai[r][6] || '').trim();
+        var mapel2 = String(dataNilai[r][8] || '').trim();
+        if (!h || (!mapel1 && !mapel2)) continue;
+
+        if (!hasil[kelasTK]) hasil[kelasTK] = {};
+        if (!hasil[kelasTK][h]) {
+          hasil[kelasTK][h] = { m1: mapel1, m2: mapel2 };
+        }
+      }
+    }
+  }
+
+  return responSukses({ data: hasil });
 }
