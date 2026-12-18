@@ -2255,23 +2255,160 @@ function exportBintangPelajarPDF() {
 
 
 
-function cetakDataSantri() {
-    const filterKelas = document.getElementById('filterKelasSantri').value;
-    const teksKelas = filterKelas === 'Semua' ? 'Semua Kelas' : filterKelas;
-    let dataCetak = GLOBAL_DATA_SANTRI;
-    
-    if (filterKelas !== 'Semua') { dataCetak = dataCetak.filter(s => s.kelas === filterKelas); }
-    if (!dataCetak || dataCetak.length === 0) {
-        return Swal.fire({ icon: 'error', title: 'Data Kosong', text: 'Tidak ada data santri di kelas ini.' });
+function isStatusAlumni(kelas) {
+    const k = String(kelas || '').toLowerCase();
+    return k.includes('lulus') || k.includes('alumni') || k.includes('diberhentikan');
+}
+
+function ambilDataSantriUntukExport(mode = 'aktif') {
+    const semua = Array.isArray(GLOBAL_DATA_SANTRI) ? GLOBAL_DATA_SANTRI : [];
+    const filterEl = document.getElementById('filterKelasSantri');
+    const filterKelas = filterEl ? filterEl.value : 'Semua';
+
+    if (mode === 'alumni') {
+        const dataAlumni = semua.filter(s => isStatusAlumni(s.kelas));
+        return {
+            mode: 'alumni',
+            data: dataAlumni,
+            judul: 'Laporan Data Alumni / Lulusan Madrasah',
+            labelKelas: 'Semua Alumni / Lulusan',
+            namaFile: 'Data_Alumni_Madrasah'
+        };
     }
 
+    // Mode Santri Aktif: alumni / lulus / diberhentikan DIJAMIN tidak ikut
+    let dataAktif = semua.filter(s => !isStatusAlumni(s.kelas));
+    let labelKelas = 'Semua Kelas Aktif';
+    let namaFile = 'Data_Santri_Aktif_Semua_Kelas';
+
+    if (filterKelas && filterKelas !== 'Semua' && filterKelas !== 'Semua Alumni' && !isStatusAlumni(filterKelas)) {
+        dataAktif = dataAktif.filter(s => s.kelas === filterKelas);
+        labelKelas = filterKelas;
+        namaFile = 'Data_Santri_Aktif_' + filterKelas.replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, '_');
+    }
+
+    return {
+        mode: 'aktif',
+        data: dataAktif,
+        judul: 'Laporan Data Induk Santri Aktif',
+        labelKelas: labelKelas,
+        namaFile: namaFile
+    };
+}
+
+function bukaOpsiCetakSantri() {
+    if (!GLOBAL_DATA_SANTRI || GLOBAL_DATA_SANTRI.length === 0) {
+        return Swal.fire({ icon: 'warning', title: 'Data Kosong', text: 'Belum ada data santri yang dimuat.' });
+    }
+
+    const infoAktif = ambilDataSantriUntukExport('aktif');
+    const infoAlumni = ambilDataSantriUntukExport('alumni');
+
+    window.history.pushState({ popup: 'opsiCetakSantri' }, "", "#opsiCetakSantri");
+
+    Swal.fire({
+        html: `
+            <div class="text-left">
+                <!-- HEADER RINGKAS -->
+                <div class="flex items-center justify-between gap-2.5 px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-700 text-white">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">
+                            <i class="fas fa-print"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold leading-tight truncate">Cetak &amp; Download Data</h4>
+                            <p class="text-[10px] text-emerald-100/90 leading-tight truncate mt-0.5">Santri aktif &amp; alumni terpisah otomatis</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="Swal.close()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition-colors shrink-0">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- ISI OPSI -->
+                <div class="p-3.5 space-y-2.5 bg-white">
+                    <!-- KARTU 1: SANTRI AKTIF -->
+                    <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wide flex items-center gap-1.5 leading-none">
+                                    <i class="fas fa-users text-emerald-600"></i> Santri Aktif
+                                </p>
+                                <p class="text-[10.5px] text-emerald-700 font-medium truncate mt-1 leading-none">${escapeHTML(infoAktif.labelKelas)} (Tanpa Alumni)</p>
+                            </div>
+                            <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">${infoAktif.data.length} Santri</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="Swal.close(); cetakDataSantri('aktif');" class="py-2 px-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-lg text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i class="fas fa-print"></i> Cetak / Print
+                            </button>
+                            <button type="button" onclick="Swal.close(); downloadExcelSantri('aktif');" class="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-lg text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i class="fas fa-file-excel"></i> Excel (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KARTU 2: KHUSUS ALUMNI -->
+                    <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/50">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-extrabold text-indigo-900 uppercase tracking-wide flex items-center gap-1.5 leading-none">
+                                    <i class="fas fa-user-graduate text-indigo-600"></i> Khusus Alumni
+                                </p>
+                                <p class="text-[10.5px] text-indigo-700 font-medium truncate mt-1 leading-none">Lulus / Alumni / Diberhentikan</p>
+                            </div>
+                            <span class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">${infoAlumni.data.length} Alumni</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="Swal.close(); cetakDataSantri('alumni');" class="py-2 px-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-lg text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i class="fas fa-print"></i> Cetak Alumni
+                            </button>
+                            <button type="button" onclick="Swal.close(); downloadExcelSantri('alumni');" class="py-2 px-2.5 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white rounded-lg text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i class="fas fa-file-excel"></i> Excel Alumni
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `,
+        width: '350px',
+        padding: 0,
+        showConfirmButton: false,
+        showCloseButton: false,
+        customClass: {
+            popup: '!w-[92%] !max-w-[350px] !rounded-2xl !p-0 !overflow-hidden shadow-2xl border border-gray-200',
+            htmlContainer: '!m-0 !p-0'
+        },
+        didClose: () => {
+            if (window.location.hash === "#opsiCetakSantri") {
+                window.history.back();
+            }
+        }
+    });
+}
+
+function cetakDataSantri(mode = 'aktif') {
+    const paket = ambilDataSantriUntukExport(mode);
+    const dataCetak = paket.data;
+
+    if (!dataCetak || dataCetak.length === 0) {
+        const pesanKosong = mode === 'alumni'
+            ? 'Belum ada data santri berstatus Alumni / Lulus.'
+            : 'Tidak ada data santri aktif pada kelas ini.';
+        return Swal.fire({ icon: 'error', title: 'Data Kosong', text: pesanKosong });
+    }
+
+    let jmlL = 0;
+    let jmlP = 0;
+
     const tabelPrint = document.createElement('table');
+    const headerKelasLabel = mode === 'alumni' ? 'STATUS / ALUMNI' : 'KELAS';
     tabelPrint.innerHTML = `
         <thead>
             <tr>
                 <th style="width: 3%;">NO</th><th style="width: 8%;">NIS</th>
                 <th style="text-align: left; width: 15%;">NAMA LENGKAP</th>
-                <th style="width: 5%;">L/P</th><th style="width: 10%;">KELAS</th>
+                <th style="width: 5%;">L/P</th><th style="width: 10%;">${headerKelasLabel}</th>
                 <th style="width: 15%;">TEMPAT, TGL LAHIR</th><th style="width: 15%;">NAMA ORTU</th>
                 <th style="width: 10%;">NO. HP/WA</th><th style="text-align: left; width: 19%;">ALAMAT LENGKAP</th>
             </tr>
@@ -2279,9 +2416,14 @@ function cetakDataSantri() {
     const tbodyPrint = tabelPrint.querySelector('tbody');
 
     dataCetak.forEach((s, index) => {
-        let jenisKelamin = s.jk === 'Laki-laki' ? 'L' : (s.jk === 'Perempuan' ? 'P' : s.jk);
+        const jkStr = String(s.jk || '').trim().toLowerCase();
+        let jenisKelamin = s.jk || '-';
+        if (jkStr === 'laki-laki' || jkStr === 'l') { jenisKelamin = 'L'; jmlL++; }
+        else if (jkStr === 'perempuan' || jkStr === 'p') { jenisKelamin = 'P'; jmlP++; }
+
+        const hpBersih = String(s.hp || '').replace(/^'+/, '').trim();
         const trBaru = document.createElement('tr');
-        trBaru.innerHTML = `<td>${index + 1}</td><td>${s.nis}</td><td style="text-align: left; font-weight: bold;">${s.nama}</td><td>${jenisKelamin}</td><td>${s.kelas}</td><td>${s.ttl}</td><td>${s.ayah} & ${s.ibu}</td><td>${s.hp}</td><td style="text-align: left;">${s.alamat}</td>`;
+        trBaru.innerHTML = `<td>${index + 1}</td><td>${escapeHTML(s.nis)}</td><td style="text-align: left; font-weight: bold;">${escapeHTML(s.nama)}</td><td>${escapeHTML(jenisKelamin)}</td><td>${escapeHTML(s.kelas)}</td><td>${escapeHTML(s.ttl)}</td><td>${escapeHTML(s.ayah)} &amp; ${escapeHTML(s.ibu)}</td><td>${escapeHTML(hpBersih)}</td><td style="text-align: left;">${escapeHTML(s.alamat)}</td>`;
         tbodyPrint.appendChild(trBaru);
     });
 
@@ -2290,22 +2432,29 @@ function cetakDataSantri() {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return Swal.fire({ icon: 'error', title: 'Pop-up Diblokir!', text: 'Browser memblokir tab baru.' });
 
+    const labelTotal = mode === 'alumni' ? 'Total Alumni' : 'Total Santri Aktif';
+
     printWindow.document.write(`
-        <!DOCTYPE html><html lang="id"><head><title>Data_Santri_${teksKelas.replace(/\s+/g, '_')}</title>
+        <!DOCTYPE html><html lang="id"><head><title>${paket.namaFile}</title>
         <style>
             @page { size: landscape; margin: 10mm; }
             body { font-family: 'Arial', sans-serif; font-size: 10px; color: #000; background: #fff; margin: 0; padding: 0; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
             th, td { border: 1px solid #000; padding: 6px 4px; text-align: center; vertical-align: middle; }
             th { background-color: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
-            .footer { text-align: center; font-size: 10px; font-style: italic; color: #555; margin-top: 20px; border-top: 1px dashed #aaa; padding-top: 10px; }
+            .ringkasan { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 10px; padding: 6px 10px; border: 1px solid #333; background: #f9fafb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .footer { text-align: center; font-size: 10px; font-style: italic; color: #555; margin-top: 16px; border-top: 1px dashed #aaa; padding-top: 10px; }
         </style></head><body>
-            <div style="display: flex; align-items: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 14px;">
                 <img src="${logoUrl}" style="width: 65px; height: 65px; object-fit: contain; margin-right: 15px;">
                 <div style="flex: 1; text-align: center; padding-right: 80px;">
                     <h2 style="margin: 0; font-size: 22px; text-transform: uppercase; font-weight: bold;">Madrasah Darussalam</h2>
-                    <p style="margin: 5px 0 0 0; font-size: 13px;">Laporan Data Induk Santri Lengkap - Kelas: <b>${teksKelas}</b></p>
+                    <p style="margin: 5px 0 0 0; font-size: 13px;">${paket.judul} - <b>${escapeHTML(paket.labelKelas)}</b></p>
                 </div>
+            </div>
+            <div class="ringkasan">
+                <div><b>${labelTotal}:</b> ${dataCetak.length} Orang</div>
+                <div><b>Laki-laki (L):</b> ${jmlL} &nbsp;|&nbsp; <b>Perempuan (P):</b> ${jmlP}</div>
             </div>
             ${tabelPrint.outerHTML}
            <div class="footer">Dokumen ini dicetak otomatis dari Sistem Penilaian Santri | Tanggal Cetak: ${tanggalCetak}</div>
@@ -2313,6 +2462,161 @@ function cetakDataSantri() {
 </body></html>
     `);
     printWindow.document.close();
+}
+
+async function downloadExcelSantri(mode = 'aktif') {
+    const paket = ambilDataSantriUntukExport(mode);
+    const dataExport = paket.data;
+
+    if (!dataExport || dataExport.length === 0) {
+        const pesanKosong = mode === 'alumni'
+            ? 'Belum ada data santri berstatus Alumni / Lulus.'
+            : 'Tidak ada data santri aktif pada kelas ini.';
+        return Swal.fire({ icon: 'error', title: 'Data Kosong', text: pesanKosong });
+    }
+
+    if (typeof ExcelJS === 'undefined') {
+        return Swal.fire('Error', 'Library ExcelJS belum siap. Periksa koneksi internet Anda.', 'error');
+    }
+
+    showLoading(true);
+    try {
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'Madrasah Diniyah Darussalam';
+        workbook.created = new Date();
+
+        const namaSheet = mode === 'alumni' ? 'Daftar Alumni' : 'Santri Aktif';
+        const sheet = workbook.addWorksheet(namaSheet, {
+            pageSetup: { paperSize: 5, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+        });
+
+        sheet.columns = [
+            { width: 6 },  // NO
+            { width: 15 }, // NIS
+            { width: 28 }, // NAMA
+            { width: 8 },  // L/P
+            { width: 18 }, // KELAS / STATUS
+            { width: 28 }, // TTL
+            { width: 22 }, // AYAH
+            { width: 22 }, // IBU
+            { width: 17 }, // HP
+            { width: 34 }  // ALAMAT
+        ];
+
+        const warnaKop = mode === 'alumni' ? 'FF3730A3' : 'FF065F46';
+        const warnaHeader = mode === 'alumni' ? 'FF4F46E5' : 'FF059669';
+
+        let jmlL = 0, jmlP = 0;
+        dataExport.forEach(s => {
+            const jk = String(s.jk || '').trim().toLowerCase();
+            if (jk === 'laki-laki' || jk === 'l') jmlL++;
+            else if (jk === 'perempuan' || jk === 'p') jmlP++;
+        });
+
+        sheet.mergeCells('A1:J1');
+        const r1 = sheet.getCell('A1');
+        r1.value = 'MADRASAH DINIYAH DARUSSALAM';
+        r1.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+        r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: warnaKop } };
+        r1.alignment = { vertical: 'middle', horizontal: 'center' };
+        sheet.getRow(1).height = 28;
+
+        sheet.mergeCells('A2:J2');
+        const r2 = sheet.getCell('A2');
+        r2.value = `${paket.judul.toUpperCase()} — ${paket.labelKelas.toUpperCase()}`;
+        r2.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF1E293B' } };
+        r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+        r2.alignment = { vertical: 'middle', horizontal: 'center' };
+        sheet.getRow(2).height = 22;
+
+        sheet.mergeCells('A3:J3');
+        const r3 = sheet.getCell('A3');
+        const labelTotal = mode === 'alumni' ? 'Total Alumni' : 'Total Santri Aktif';
+        r3.value = `${labelTotal}: ${dataExport.length} Orang   |   Laki-laki: ${jmlL}   |   Perempuan: ${jmlP}`;
+        r3.font = { name: 'Calibri', size: 10, italic: true, bold: true, color: { argb: 'FF334155' } };
+        r3.alignment = { vertical: 'middle', horizontal: 'center' };
+        sheet.getRow(3).height = 20;
+        sheet.getRow(4).height = 6;
+
+        const headers = [
+            'NO', 'NIS', 'NAMA LENGKAP', 'L/P',
+            mode === 'alumni' ? 'STATUS / ALUMNI' : 'KELAS',
+            'TEMPAT, TGL LAHIR', 'NAMA AYAH', 'NAMA IBU', 'NO. HP/WA', 'ALAMAT LENGKAP'
+        ];
+        const hRow = sheet.getRow(5);
+        hRow.height = 24;
+        headers.forEach((hText, idx) => {
+            const cell = hRow.getCell(idx + 1);
+            cell.value = hText;
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: warnaHeader } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.border = {
+                top: { style: 'thin', color: { argb: 'FF000000' } },
+                left: { style: 'thin', color: { argb: 'FF000000' } },
+                bottom: { style: 'thin', color: { argb: 'FF000000' } },
+                right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+        });
+
+        dataExport.forEach((s, idx) => {
+            const row = sheet.getRow(6 + idx);
+            row.height = 20;
+
+            const jkStr = String(s.jk || '').trim().toLowerCase();
+            const jkRingkas = (jkStr === 'laki-laki' || jkStr === 'l') ? 'L' : ((jkStr === 'perempuan' || jkStr === 'p') ? 'P' : (s.jk || '-'));
+            const nisBersih = String(s.nis || '').replace(/^'+/, '').trim();
+            const hpBersih = String(s.hp || '').replace(/^'+/, '').trim();
+
+            row.getCell(1).value = idx + 1;
+            row.getCell(2).value = nisBersih;
+            row.getCell(2).numFmt = '@';
+            row.getCell(3).value = String(s.nama || '').toUpperCase();
+            row.getCell(4).value = jkRingkas;
+            row.getCell(5).value = s.kelas || '';
+            row.getCell(6).value = s.ttl || '';
+            row.getCell(7).value = s.ayah || '';
+            row.getCell(8).value = s.ibu || '';
+            row.getCell(9).value = hpBersih;
+            row.getCell(9).numFmt = '@';
+            row.getCell(10).value = s.alamat || '';
+
+            for (let c = 1; c <= 10; c++) {
+                const cell = row.getCell(c);
+                cell.font = { name: 'Calibri', size: 10, bold: (c === 3) };
+                cell.alignment = { vertical: 'middle', horizontal: (c === 3 || c === 6 || c === 7 || c === 8 || c === 10) ? 'left' : 'center' };
+                cell.border = {
+                    top: { style: 'thin', color: { argb: 'FF475569' } },
+                    left: { style: 'thin', color: { argb: 'FF475569' } },
+                    bottom: { style: 'thin', color: { argb: 'FF475569' } },
+                    right: { style: 'thin', color: { argb: 'FF475569' } }
+                };
+            }
+        });
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${paket.namaFile}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showLoading(false);
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: `File ${paket.namaFile}.xlsx berhasil diunduh!`,
+            showConfirmButton: false,
+            timer: 3000
+        });
+    } catch (error) {
+        showLoading(false);
+        console.error(error);
+        Swal.fire('Error', 'Terjadi kesalahan saat membuat file Excel.', 'error');
+    }
 }
 
 function cetakDataNilai() {
