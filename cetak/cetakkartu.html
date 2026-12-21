@@ -1068,7 +1068,7 @@
     </div>
 
     <!-- AREA CETAK PENDAFTARAN LOMBA (F4 PORTRAIT / LANDSCAPE) -->
-    <div id="areaPendaftaranLomba" class="hidden relative z-10 pb-10 mt-6 md:mt-0 w-full overflow-visible">
+    <div id="areaPendaftaranLomba" class="hidden relative z-10 pb-10 mt-6 md:mt-0 w-full overflow-x-hidden">
         <div id="kertasLombaWrapper" class="flex flex-col gap-6 transition-transform duration-300 shrink-0" style="width: 215mm; min-width: 215mm;"></div>
     </div>
 
@@ -4838,7 +4838,7 @@ function cetakPengumumanPraktek() {
         // =========================================================
         function sesuaikanSkalaCetak() {
             function applyZoom(wadah, kertas, lebarKertasAsli = 816) {
-                const lebarLayar = window.innerWidth;
+                const lebarLayar = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
                 if (lebarLayar < lebarKertasAsli) {
                     const targetLebarVisual = lebarLayar - 20;
                     const rasioScale = targetLebarVisual / lebarKertasAsli;
@@ -9372,6 +9372,7 @@ function cetakPengumumanPraktek() {
             sembunyikanSemuaAreaCetak();
             const el = document.getElementById('areaPendaftaranLomba');
             if (el) el.classList.remove('hidden');
+            sesuaikanSkalaCetak();
             setTimeout(sesuaikanSkalaCetak, 100);
         }
 
@@ -10042,8 +10043,12 @@ function cetakPengumumanPraktek() {
 
             try {
                 const urlGAS = typeof GAS_URL !== 'undefined' ? GAS_URL : null;
+                const isGabunganCampuran = cfg.modeCetak === 'GABUNGAN'
+                    && cfg.kelasDipilih.some(isKelasTKCheck)
+                    && cfg.kelasDipilih.some(k => !isKelasTKCheck(k));
+
                 const mapSetting = {};
-                if (cfg.sertakanTtd && urlGAS && cfg.kelasDipilih.length > 0) {
+                if (cfg.modeCetak !== 'BLANKO' && !isGabunganCampuran && urlGAS && cfg.kelasDipilih.length > 0) {
                     const targetKelas = cfg.modeCetak === 'GABUNGAN' ? [cfg.kelasDipilih[0]] : cfg.kelasDipilih;
                     await Promise.all(targetKelas.map(async (kls) => {
                         try {
@@ -10063,7 +10068,7 @@ function cetakPengumumanPraktek() {
                 }
 
                 const asetPanitiaPraktek = (typeof ambilAsetPanitiaPraktek === 'function') ? ambilAsetPanitiaPraktek() : { nama: '', ttd: '', stempel: '' };
-                const asetKepalaUU = (typeof ambilAsetKepalaUU === 'function') ? ambilAsetKepalaUU() : { nama: 'KH. Umar Faruq', ttd: '' };
+                const asetKepalaUU = (typeof ambilAsetKepalaUU === 'function') ? ambilAsetKepalaUU() : { nama: '', ttd: '' };
                 const strTahun = (document.getElementById('inputTahunAjaran')?.value || '2026/2027').trim();
                 const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -10089,8 +10094,13 @@ function cetakPengumumanPraktek() {
                         : (isAllTk ? 'Kepala TK / RA Darussalam,' : 'Kepala Madrasah Darussalam,');
 
                     const setting = mapSetting[grp.kelasRef] || {};
-                    const namaKepalaRaw = (setting.kepala && String(setting.kepala).trim()) || asetKepalaUU.nama || 'KH. Umar Faruq';
-                    const namaPanitiaRaw = cfg.namaPanitiaManual || (asetPanitiaPraktek.nama && asetPanitiaPraktek.nama.trim()) || '';
+                    const rawKepalaServer = setting.kepala ? String(setting.kepala).trim() : '';
+                    const namaKepalaDariServer = (rawKepalaServer && rawKepalaServer !== '-') ? rawKepalaServer : '';
+                    const namaKepalaRaw = (isAllTk || isMixed)
+                        ? namaKepalaDariServer
+                        : (namaKepalaDariServer || asetKepalaUU.nama || '');
+                    const namaPanitiaRaw = cfg.namaPanitiaManual
+                        || ((isAllTk || isMixed) ? '' : ((asetPanitiaPraktek.nama && asetPanitiaPraktek.nama.trim()) || ''));
                     const namaKepala = namaKepalaRaw ? escapeHtmlJadwalTK(namaKepalaRaw) : '( ................................... )';
                     const namaPanitia = namaPanitiaRaw ? escapeHtmlJadwalTK(namaPanitiaRaw) : '( ................................... )';
 
@@ -10098,9 +10108,17 @@ function cetakPengumumanPraktek() {
                     let htmlTtdPanitia = '';
                     let htmlStempel = '';
                     if (cfg.sertakanTtd) {
-                        const urlTtdK = konversiUrlDriveSertif(setting.url_kepala) || asetKepalaUU.ttd || '';
-                        const urlSt = konversiUrlDriveSertif(setting.url_stempel) || asetPanitiaPraktek.stempel || '';
-                        const urlTtdP = asetPanitiaPraktek.ttd || '';
+                        const urlTtdK = isMixed
+                            ? ''
+                            : (isAllTk
+                                ? konversiUrlDriveSertif(setting.url_kepala)
+                                : (konversiUrlDriveSertif(setting.url_kepala) || asetKepalaUU.ttd || ''));
+                        const urlSt = isMixed
+                            ? ''
+                            : (isAllTk
+                                ? konversiUrlDriveSertif(setting.url_stempel)
+                                : (konversiUrlDriveSertif(setting.url_stempel) || asetPanitiaPraktek.stempel || ''));
+                        const urlTtdP = (isAllTk || isMixed) ? '' : (asetPanitiaPraktek.ttd || '');
                         if (urlTtdK) htmlTtdKepala = `<img src="${urlTtdK}" referrerpolicy="no-referrer" alt="TTD Kepala" style="position:relative; z-index:20; height:14mm; max-width:38mm; object-fit:contain; mix-blend-mode:multiply;" onerror="this.style.display='none'">`;
                         if (urlTtdP) htmlTtdPanitia = `<img src="${urlTtdP}" referrerpolicy="no-referrer" alt="TTD Panitia" style="position:relative; z-index:20; height:14mm; max-width:38mm; object-fit:contain; mix-blend-mode:multiply;" onerror="this.style.display='none'">`;
                         if (urlSt) htmlStempel = `<img src="${urlSt}" referrerpolicy="no-referrer" alt="Stempel" style="position:absolute; left:4mm; top:-2mm; width:17mm; height:17mm; object-fit:contain; opacity:0.82; mix-blend-mode:multiply; pointer-events:none; z-index:10;" onerror="this.style.display='none'">`;
@@ -10214,8 +10232,11 @@ function cetakPengumumanPraktek() {
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Membuat Excel...</span>';
 
             try {
+                const allSelectedTkXl = cfg.modeCetak !== 'BLANKO'
+                    && cfg.kelasDipilih.length > 0
+                    && cfg.kelasDipilih.every(isKelasTKCheck);
                 const workbook = new ExcelJS.Workbook();
-                workbook.creator = 'Madrasah Diniyah Darussalam';
+                workbook.creator = allSelectedTkXl ? 'TK / RA Darussalam' : 'Madrasah Diniyah Darussalam';
                 workbook.created = new Date();
                 const usedSheetNames = new Set();
 
@@ -10226,11 +10247,22 @@ function cetakPengumumanPraktek() {
                     : (cfg.genderFilter === 'PUTRI' ? 'Santri Putri (P)' : 'Putra & Putri (Semua)');
                 const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
                 const asetPanitia = (typeof ambilAsetPanitiaPraktek === 'function') ? ambilAsetPanitiaPraktek() : { nama: '' };
-                const namaPanitia = cfg.namaPanitiaManual || (asetPanitia.nama && asetPanitia.nama.trim()) || '( .................................... )';
 
                 const groups = buatGrupDataLomba(cfg);
 
                 groups.forEach(grp => {
+                    const isAllTkGrp = grp.kelasRef
+                        ? (cfg.modeCetak === 'GABUNGAN' ? cfg.kelasDipilih.every(isKelasTKCheck) : isKelasTKCheck(grp.kelasRef))
+                        : false;
+                    const isMixedGrp = cfg.modeCetak === 'GABUNGAN'
+                        && cfg.kelasDipilih.some(isKelasTKCheck)
+                        && cfg.kelasDipilih.some(k => !isKelasTKCheck(k));
+                    const namaLembagaXl = isMixedGrp
+                        ? 'YAYASAN PENDIDIKAN ISLAM DARUSSALAM'
+                        : (isAllTkGrp ? 'TK / RA DARUSSALAM' : 'MADRASAH DINIYAH DARUSSALAM');
+                    const namaPanitia = cfg.namaPanitiaManual
+                        || ((isAllTkGrp || isMixedGrp) ? '' : ((asetPanitia.nama && asetPanitia.nama.trim()) || ''))
+                        || '( .................................... )';
                     const showKelasCol = (cfg.modeCetak === 'GABUNGAN' || cfg.modeCetak === 'BLANKO');
                     const tabTitle = cfg.modeCetak === 'GABUNGAN'
                         ? 'REKAP GABUNGAN'
@@ -10260,7 +10292,7 @@ function cetakPengumumanPraktek() {
 
                     sheet.mergeCells(`A1:${lastColL}1`);
                     const r1 = sheet.getCell('A1');
-                    r1.value = 'PANITIA PELAKSANA LOMBA — MADRASAH DINIYAH DARUSSALAM';
+                    r1.value = `PANITIA PELAKSANA LOMBA — ${namaLembagaXl}`;
                     r1.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
                     r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF064E3B' } };
                     r1.alignment = { vertical: 'middle', horizontal: 'center' };
